@@ -45,6 +45,6 @@ slop-guard/
 - Test: `cargo test -q`
 
 ## Current status
-- Done: Phase 0 scaffolding complete, verified .gitignore, Rust toolchain ready.
-- Pending: Phase 1 (OKLab math & Slop Vector detector), Phase 2 (CLI), Phase 3 (Claude Mod).
+- Done: Phase 0 (scaffold), Phase 1 (OKLab engine), Phase 2 (CLI), Phase 3 (Claude Mod). Public repo pushed to https://github.com/sssssaud/slop-guard (tag phase-3-working).
+- Pending: Phase 4 (community / marketplace rollout).
 - Blockers: None.
