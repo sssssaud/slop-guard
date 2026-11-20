@@ -1,0 +1,8 @@
+/target
+.env
+.env.*
+!.env.example
+node_modules/
+*.node
+dist/
+.DS_Store
