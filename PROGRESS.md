@@ -24,4 +24,4 @@
 | Phase 2: CLI & Stdin Scanner | ✅ DONE (2026-11-20) | Release binary built, sub-ms execution, linked to `~/.local/bin` |
 | Phase 3: Claude Code Mod | ✅ DONE (2026-11-20) | plugin.json, register.ts hook, linked to `~/.claude/skills/slop-guard` |
 | Phase 4: Mission Control Sync | ✅ DONE (2026-11-20) | Both boards updated with author attribution [Antigravity] |
-| Phase 5: Hook fix + real install | 🔨 2026-12-01 | Hook rewritten (`$.process.run`, Edit `new_string`), installed in dev-mods; live block test pending |
+| Phase 5: Hook fix + real install | ✅ DONE (2026-12-01) | Hook rewritten (`$.process.run`, Edit `new_string`), installed in dev-mods. Live test in Claude Code: clean Write passes; purple->cyan gradient blocked on Edit AND Write (before the fix both got through) |
