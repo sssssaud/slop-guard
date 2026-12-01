@@ -1,6 +1,6 @@
 {
   "name": "slop-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deterministic Anti-AI-Slop gate: intercepts visual code edits and blocks AI vibe-coded gradients, neon shadows, and color sprawl using perceptual OKLab math",
   "author": { "name": "Shaikh Saud & Antigravity" }
 }

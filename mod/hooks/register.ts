@@ -1,5 +1,4 @@
 import type { Register } from 'claude-code'
-import { spawnSync } from 'node:child_process'
 
 const VISUAL_EXTENSIONS = new Set([
   '.tsx', '.jsx', '.html', '.css', '.scss', '.sass',
@@ -9,48 +8,31 @@ const VISUAL_EXTENSIONS = new Set([
 function isVisualFile(path: string): boolean {
   const dot = path.lastIndexOf('.')
   if (dot === -1) return false
-  const ext = path.slice(dot).toLowerCase()
-  return VISUAL_EXTENSIONS.has(ext)
-}
-
-function judgeContent(content: string, filePath: string): string | undefined {
-  if (!content) return undefined
-
-  try {
-    const res = spawnSync('slop-guard', ['check', '--stdin', '--file-name', filePath], {
-      input: content,
-      encoding: 'utf-8',
-      timeout: 250 // max 250ms guardrail
-    })
-
-    if (res.status === 1) {
-      // Slop detected! Return the human-readable explanation
-      const stderr = res.stderr ? res.stderr.trim() : 'AI slop detected by aesthetic invariants.'
-      return stderr
-    }
-  } catch {
-    // Fail-open on hook execution error so it never blocks normal workflow
-    return undefined
-  }
-
-  return undefined
+  return VISUAL_EXTENSIONS.has(path.slice(dot).toLowerCase())
 }
 
 export const register: Register = on => {
   on('tool.call', async ($, e, next) => {
-    let violation: string | undefined
+    // Write carries the whole file; Edit carries only the new text, in new_string.
+    let text: string | undefined
+    let path = ''
+    if (e.tool === 'Write') { text = e.content; path = e.file_path }
+    else if (e.tool === 'Edit') { text = e.new_string; path = e.file_path }
+    if (!text || !isVisualFile(path)) return next(e)
 
-    if (e.tool === 'Write' && isVisualFile(e.file_path)) {
-      violation = judgeContent(e.content, e.file_path)
-    } else if (e.tool === 'Edit' && isVisualFile(e.file_path)) {
-      // For Edit, check the incoming replacement block
-      violation = judgeContent(e.replacement, e.file_path)
+    try {
+      // Mods have no Node: the engine runs the slop-guard binary for us.
+      const res = await $.process.run(
+        ['slop-guard', 'check', '--stdin', '--file-name', path],
+        { stdin: text, timeoutMs: 2000 }
+      )
+      if (res.exitCode === 1) {
+        return { deny: `slop-guard: ${res.stderr.trim() || 'AI slop detected by aesthetic invariants.'}` }
+      }
+    } catch (err) {
+      // ponytail: fail open (missing binary or timeout never blocks work); the reason goes to the debug log
+      $.ui.log(`slop-guard: check skipped (${String(err)})`, { to: 'debug' })
     }
-
-    if (violation !== undefined) {
-      return { deny: `slop-guard: ${violation}` }
-    }
-
     return next(e)
-  }).catch(($, e, next) => next(e))
+  })
 }

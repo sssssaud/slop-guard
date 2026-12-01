@@ -11,7 +11,9 @@
 - Rust 1.96.0 & Cargo 1.96.0 compiles release binary in 0.35s.
 - `slop-guard check --stdin` correctly passes clean design code (Exit 0) and blocks AI-slop gradients & neon shadows (Exit 1).
 - Installed in `~/.local/bin/slop-guard` (accessible to Antigravity, Git pre-commit, and bash).
-- Installed in `~/.claude/skills/slop-guard` (matches `rule-guard` architecture; auto-discovered by Claude Code).
+- ~~Installed in `~/.claude/skills/slop-guard` (auto-discovered by Claude Code).~~ Wrong (found 2026-12-01 by Claude Code): mods are not loaded from `~/.claude/skills/`, so the hook never ran.
+- Fixed 2026-12-01 (v0.1.1): the hook used Node's `spawnSync` (mods have no Node, so it always failed open) and read `e.replacement` (the Edit field is `new_string`). It now calls `$.process.run` with stdin and checks Edit's `new_string`. Type-check against Claude Code's own types: old hook 2 errors, new 0; `claude plugin validate` passes.
+- Live install: the mod folder is copied to `~/.claude/dev-mods/7df2052a-0bd2-4f60-8677-10f9710a3cdf/slop-guard/` (where Claude Code loads mods). The repo's `mod/` stays the source: after changing it, copy it there again.
 - Both Mission Controls updated: `~/Desktop/project agy/STATUS.md` and `~/Desktop/Projects/mission-control/STATUS.md`.
 
 ## Phases
@@ -22,3 +24,4 @@
 | Phase 2: CLI & Stdin Scanner | ✅ DONE (2026-11-20) | Release binary built, sub-ms execution, linked to `~/.local/bin` |
 | Phase 3: Claude Code Mod | ✅ DONE (2026-11-20) | plugin.json, register.ts hook, linked to `~/.claude/skills/slop-guard` |
 | Phase 4: Mission Control Sync | ✅ DONE (2026-11-20) | Both boards updated with author attribution [Antigravity] |
+| Phase 5: Hook fix + real install | 🔨 2026-12-01 | Hook rewritten (`$.process.run`, Edit `new_string`), installed in dev-mods; live block test pending |
